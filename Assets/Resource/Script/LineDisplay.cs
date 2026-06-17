@@ -18,32 +18,33 @@ public class LineDisplay : MonoBehaviour
 
         while (queue.Count > 0)
         {
-            var node = queue.Dequeue();
+            BSP_Node node = queue.Dequeue();
 
-            var obj = new GameObject($"Room{node.Index}").AddComponent<LineRenderer>();
-            obj.transform.SetParent(transform);
-            obj.positionCount = 5;
-            obj.startWidth = obj.endWidth = _width;
-            obj.material = _lineMat;
+            LineRenderer lineRenderer = new GameObject($"Room{node.Index}").AddComponent<LineRenderer>();
+            lineRenderer.transform.SetParent(transform);
+            lineRenderer.positionCount = 5;
+            lineRenderer.startWidth = lineRenderer.endWidth = _width;
+            lineRenderer.material = _lineMat;
 
-            var posArr = node.Pos.GetPositionArray();
+            Vector2Int[] posArr = node.Pos.GetPositionArray();
             for (var i = 0; i < posArr.Length + 1; ++i)
             {
                 var cur = posArr[i % posArr.Length];
-                obj.SetPosition(i, new Vector3(cur.x, 0, cur.y));
+                lineRenderer.SetPosition(i, new Vector3(cur.x, 0, cur.y));
             }
 
-            foreach (var child in node.ChildNode)
+            foreach (BSP_Node child in node.ChildNode)
             {
                 queue.Enqueue((RoomNode)child);
             }
         }
+        
     }
     public void ClearLine()
     {
         for (int i = 0; i < transform.childCount; i++)
         {
-            Destroy(transform.GetChild(i));
+            Destroy(transform.GetChild(i).gameObject);
         }
     }
 }

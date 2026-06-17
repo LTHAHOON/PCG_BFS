@@ -10,8 +10,7 @@ public class BinarySpacePartitioning
     {
         _data = data;
 
-        NodePosition rootPos = new NodePosition(new Vector2Int(0, 0),
-                                       new Vector2Int(_data.Width, _data.Height));
+        NodePosition rootPos = new NodePosition(new Vector2Int(0, 0), new Vector2Int(_data.Width, _data.Height));
 
         RoomNode rootNode = new RoomNode(null, rootPos, 0);
 
@@ -38,11 +37,11 @@ public class BinarySpacePartitioning
         Vertical = 1,
     }
 
-    private void SplitSpace(RoomNode node, Queue<RoomNode> graph, List<RoomNode> nodeList)
+    private void SplitSpace(RoomNode parentNode, Queue<RoomNode> graph, List<RoomNode> nodeList)
     {
         //현재의 노드가 최소 방 크기 보다 클 경우에만 자르기
-        bool widthStatus = node.Width >= _data.RoomMinWidth * 2;
-        bool heightStatus = node.Height >= _data.RoomMinHeight * 2;
+        bool widthStatus = parentNode.Width >= _data.RoomMinWidth * 2;
+        bool heightStatus = parentNode.Height >= _data.RoomMinHeight * 2;
 
         ELine splitDir = (widthStatus, heightStatus) switch
         {
@@ -52,7 +51,7 @@ public class BinarySpacePartitioning
             _ => ELine.None,
         };
 
-        NodePosition curPos = node.Pos;
+        NodePosition curPos = parentNode.Pos;
         int newPos = 0;
         NodePosition pos1 = null;
         NodePosition pos2 = null;
@@ -60,6 +59,7 @@ public class BinarySpacePartitioning
         switch (splitDir)
         {
             case ELine.Horizontal:
+                //최소 _data.RoomMinHeight만큼 자르게 하기 위해서 양쪽에 더하고 빼서 그 범위안에서 구한다.
                 newPos = Random.Range(
                     curPos.BL.y + _data.RoomMinHeight,
                     curPos.TL.y - _data.RoomMinHeight
@@ -83,8 +83,8 @@ public class BinarySpacePartitioning
                 return;
         }
 
-        RoomNode node1 = new RoomNode(node, pos1, node.Index + 1);
-        RoomNode node2 = new RoomNode(node, pos2, node.Index + 1);
+        RoomNode node1 = new RoomNode(parentNode, pos1, parentNode.Index + 1);
+        RoomNode node2 = new RoomNode(parentNode, pos2, parentNode.Index + 1);
 
         graph.Enqueue(node1);
         nodeList.Add(node1);

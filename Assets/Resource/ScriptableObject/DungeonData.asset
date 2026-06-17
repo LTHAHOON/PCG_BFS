@@ -12,8 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5eec74c2858ca11498026f73cc0d9339, type: 3}
   m_Name: DungeonData
   m_EditorClassIdentifier: Assembly-CSharp::DungeonData
-  _width: 500
-  _height: 500
-  _roomMinWidth: 100
-  _roomMinHeight: 50
-  _iteration: 15
+  _width: 300
+  _height: 300
+  _roomMinWidth: 70
+  _roomMinHeight: 70
+  _iteration: 50
+  _offset: {x: 10, y: 10}
+  _bottomLeftWeight: 0.6
+  _topRightWeight: 0.7

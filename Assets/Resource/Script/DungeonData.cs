@@ -13,7 +13,16 @@ public class DungeonData : ScriptableObject
     private int _roomMinHeight;
     [SerializeField]
     private int _iteration;
+    [SerializeField]
+    private Vector2Int _offset;
+    [SerializeField]
+    private float _bottomLeftWeight;
+    [SerializeField]
+    private float _topRightWeight;
 
+    public float BottomLeftWeight => _bottomLeftWeight;
+    public float TopRightWeight => _topRightWeight;   
+    public Vector2Int Offset => _offset;
     public int Width => _width;
     public int Height => _height;
     public int RoomMinWidth => _roomMinWidth;
