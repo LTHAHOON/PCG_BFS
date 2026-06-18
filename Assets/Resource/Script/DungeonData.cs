@@ -19,7 +19,16 @@ public class DungeonData : ScriptableObject
     private float _bottomLeftWeight;
     [SerializeField]
     private float _topRightWeight;
+    [SerializeField]
+    private float _horizontalRatio;
+    [SerializeField]
+    private float _verticalRatio;
+    [SerializeField]
+    private float _splitRatio;
 
+    public float SplitRatio => _splitRatio;
+    public float HorizontalRatio => _horizontalRatio;
+    public float VerticalRatio => _verticalRatio;
     public float BottomLeftWeight => _bottomLeftWeight;
     public float TopRightWeight => _topRightWeight;   
     public Vector2Int Offset => _offset;

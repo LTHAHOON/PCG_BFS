@@ -1,15 +1,16 @@
 using NUnit.Framework;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using UnityEngine;
 
 public class BinarySpacePartitioning
 {
     private DungeonData _data;
-
-    public List<RoomNode> BSP(DungeonData data)
+    private bool _checkConditions;
+    public List<RoomNode> BSP(DungeonData data, bool checkConditions = true)
     {
         _data = data;
-
+        _checkConditions = checkConditions;
         NodePosition rootPos = new NodePosition(new Vector2Int(0, 0), new Vector2Int(_data.Width, _data.Height));
 
         RoomNode rootNode = new RoomNode(null, rootPos, 0);
@@ -37,6 +38,47 @@ public class BinarySpacePartitioning
         Vertical = 1,
     }
 
+    private int GetSplitPos(int size, int minSize, int corner)
+    {
+        int range = (size - minSize * 2) / 2;
+        int mid = corner + size / 2;
+
+        float splitRatio = _data.SplitRatio;
+        int offset = (int)(range * splitRatio);
+
+        int splitPos = Random.Range(mid - offset, mid + offset);
+
+        //예외 처리(splitRatio가 1을 초과할 경우)
+        int sizeCheck1 = Mathf.Abs(splitPos - corner);
+        int sizeCheck2 = Mathf.Abs(size - sizeCheck1);
+
+        if(sizeCheck1 < minSize || sizeCheck2 < minSize)
+        {
+            return mid;
+        }
+        return splitPos;
+    }
+
+    private ELine CheckSizeRatio(RoomNode node)
+    {
+        float ratio = node.Width / node.Height;
+        ELine line = ELine.None;
+
+        if (ratio >= _data.HorizontalRatio)
+        {
+            line = ELine.Vertical;
+        }
+        else if(ratio < _data.VerticalRatio)
+        {
+            line = ELine.Horizontal;
+        }
+        else
+        {
+            line = (ELine)Random.Range(0, 2);
+        }
+        return line;
+    }
+
     private void SplitSpace(RoomNode parentNode, Queue<RoomNode> graph, List<RoomNode> nodeList)
     {
         //현재의 노드가 최소 방 크기 보다 클 경우에만 자르기
@@ -45,6 +87,7 @@ public class BinarySpacePartitioning
 
         ELine splitDir = (widthStatus, heightStatus) switch
         {
+            (true, true) when _checkConditions => CheckSizeRatio(parentNode),
             (true, true) => (ELine)Random.Range(0, 2),
             (false, true) => ELine.Horizontal,
             (true, false) => ELine.Vertical,
@@ -60,7 +103,9 @@ public class BinarySpacePartitioning
         {
             case ELine.Horizontal:
                 //최소 _data.RoomMinHeight만큼 자르게 하기 위해서 양쪽에 더하고 빼서 그 범위안에서 구한다.
-                newPos = Random.Range(
+                newPos = _checkConditions ? 
+                    GetSplitPos(parentNode.Height, _data.RoomMinHeight, curPos.BL.y) :
+                    Random.Range(
                     curPos.BL.y + _data.RoomMinHeight,
                     curPos.TL.y - _data.RoomMinHeight
                     );
@@ -70,7 +115,9 @@ public class BinarySpacePartitioning
                 break;
 
             case ELine.Vertical:
-                newPos = Random.Range(
+                newPos = _checkConditions ?
+                    GetSplitPos(parentNode.Width, _data.RoomMinWidth, curPos.BL.x) :
+                    Random.Range(
                     curPos.BL.x + _data.RoomMinWidth,
                     curPos.BR.x - _data.RoomMinWidth
                     );

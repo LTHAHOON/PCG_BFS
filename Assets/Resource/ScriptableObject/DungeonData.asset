@@ -20,3 +20,6 @@ MonoBehaviour:
   _offset: {x: 10, y: 10}
   _bottomLeftWeight: 0.6
   _topRightWeight: 0.7
+  _horizontalRatio: 1
+  _verticalRatio: 1
+  _splitRatio: 0.88
